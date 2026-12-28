@@ -33,3 +33,16 @@ test('trouver, filtrer et trier', async ({ page }) => {
 });
 test('poids de l’accueil', async ({ page }) => { let n = 0; page.on('response', async (r) => { n += (await r.body().catch(() => Buffer.alloc(0))).length; }); await page.goto('/'); await page.waitForLoadState('networkidle'); console.log('accueil', Math.round(n / 1024), 'Ko non compressés'); expect(n).toBeLessThan(700 * 1024); });
 test('version hors ligne', async ({ page }) => { test.skip(!readFileSync('package.json')); await page.goto(`file://${process.cwd()}/dist-hors-ligne/index.html`); await page.getByRole('link', { name: 'Chaises', exact: true }).click(); await expect(page.locator('h1')).toHaveText('Les chaises'); await page.locator('.carte a').first().click(); await expect(page.locator('.vues img').first()).toHaveJSProperty('complete', true); expect(await page.locator('.vues img').first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0); });
+
+test('le premier tour de la chaise se voit, même si la 3D met du temps à s’afficher', async ({ page }) => {
+  await page.clock.install(); await page.goto('/'); await page.clock.runFor(300); await page.clock.pauseAt(Date.now() + 60_000);
+  await page.locator('[data-tourner]').first().evaluate((b: HTMLElement) => b.click());
+  await expect.poll(() => page.evaluate(() => 'Alaya3D' in window)).toBe(true);
+  await page.clock.runFor(100);
+  await expect(page.locator('.plateau').first()).toHaveClass(/vif/);
+  const vue = () => page.locator('.plateau canvas').first().screenshot();
+  await page.clock.runFor(350); const milieu = await vue();
+  await page.clock.runFor(1200); const fin = await vue();
+  await page.clock.runFor(400); const repos = await vue();
+  expect(milieu.equals(fin)).toBe(false); expect(fin.equals(repos)).toBe(true);
+});

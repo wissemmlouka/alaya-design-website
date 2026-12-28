@@ -34,7 +34,7 @@ export function creerVue(canvas: HTMLCanvasElement, initial: Etat, fige = false)
 
   const e: Etat = { ...initial };
   let yaw = YAW, incl = INCL, bras = e.releve ? 1 : 0, avance = e.range ? 1 : 0, sale = true, vivant = true, raf = 0;
-  const cible = { bras, avance }, depuis = { bras, avance, yaw }; let debut = 0; let viseYaw: number | null = null;
+  const cible = { bras, avance }, depuis = { bras, avance, yaw }; let debut = 0, attend = false; let viseYaw: number | null = null;
   ch.peindre(e.coloris);
 
   const poser = () => {
@@ -49,8 +49,10 @@ export function creerVue(canvas: HTMLCanvasElement, initial: Etat, fige = false)
   const taille = () => { const l = canvas.clientWidth, h = canvas.clientHeight; if (!l || !h) return; r.setPixelRatio(fige ? 1 : Math.min(devicePixelRatio, 2)); r.setSize(l, h, false); sale = true; plan(); };
   const image = (t: number) => {
     raf = 0; if (!vivant) return;
+    // le premier rendu peut être long sur un petit téléphone : le mouvement ne démarre qu'une fois la chaise dessinée
+    if (attend) { attend = false; sale = false; poser(); r.render(scene, cam); debut = performance.now(); plan(); return; }
     if (debut) {
-      const k = Math.min(1, (t - debut) / 900), q = doux(k);
+      const k = Math.max(0, Math.min(1, (t - debut) / 900)), q = doux(k);
       // on relève les accoudoirs avant de glisser, on ressort avant de les baisser
       const sort = cible.avance < depuis.avance, a = doux(Math.min(1, k * 1.8)), b = doux(Math.max(0, k * 1.8 - .8));
       const deux = cible.avance !== depuis.avance && cible.bras !== depuis.bras;
@@ -78,11 +80,11 @@ export function creerVue(canvas: HTMLCanvasElement, initial: Etat, fige = false)
       const avant = e.range; Object.assign(e, n); if (n.coloris) ch.peindre(n.coloris);
       depuis.bras = bras; depuis.avance = avance; depuis.yaw = yaw; cible.bras = e.releve ? 1 : 0; cible.avance = e.range ? 1 : 0;
       if (avant !== e.range) viseYaw = tourAuPlusPres(e.range ? 1.05 : YAW);
-      if (direct || matchMedia('(prefers-reduced-motion: reduce)').matches) { bras = cible.bras; avance = cible.avance; if (viseYaw !== null) yaw = viseYaw; viseYaw = null; debut = 0; }
-      else debut = performance.now();
+      if (direct || matchMedia('(prefers-reduced-motion: reduce)').matches) { bras = cible.bras; avance = cible.avance; if (viseYaw !== null) yaw = viseYaw; viseYaw = null; debut = 0; attend = false; }
+      else attend = true;
       sale = true; if (!fige) plan();
     },
-    tourner(d) { depuis.bras = bras; depuis.avance = avance; depuis.yaw = yaw; viseYaw = yaw + d; debut = performance.now(); plan(); },
+    tourner(d) { depuis.bras = bras; depuis.avance = avance; depuis.yaw = yaw; viseYaw = yaw + d; attend = true; plan(); },
     rendre() { r.setPixelRatio(1); r.setSize(canvas.width, canvas.height, false); poser(); r.render(scene, cam); },
     detruire() { vivant = false; cancelAnimationFrame(raf); ro.disconnect(); env.dispose(); pm.dispose(); r.dispose(); },
   };
