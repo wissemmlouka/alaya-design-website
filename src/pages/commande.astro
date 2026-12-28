@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro'; import Icone from '../components/Icone.astro'; import { CHAISES, GOUVERNORATS, PIECES } from '../data/chaises'; import { MARQUE, u } from '../config';
+const cat = Object.fromEntries([...CHAISES.map((c) => [c.id, { nom: c.nom, prix: c.prix, photo: c.photos[0].src, coloris: Object.fromEntries(c.coloris.map((x) => [x.id, [x.nom, x.photo]])) }]), ...PIECES.map((p) => [p.id, { nom: `${p.nom} de rechange`, prix: null, photo: 'verin-roulettes', coloris: {} }])]);
+---
+<Base titre="Votre commande" desc="Vérifiez votre commande et envoyez-la à ALAYA Design.">
+  <div class="cadre" data-commande data-whatsapp={MARQUE.whatsapp}><div class="titre-page"><h1>Votre commande</h1></div>
+    <div class="vide" data-vide hidden><p class="chapo" style="margin:0">Rien pour l’instant. Choisissez une chaise, elle apparaîtra ici.</p><a class="btn" href={u('chaises/')}>Voir les chaises</a></div>
+    <div class="commande" data-plein hidden><div><ul class="lignes" data-lignes></ul><p class="total"><span>Total</span><span data-total></span></p><p class="petit" data-note-total>Hors livraison. Les frais vous sont confirmés avant l’envoi.</p></div>
+      <form class="form" novalidate><h2 style="font-size:1.9rem">Où livrer ?</h2>
+        <label class="champ">Nom et prénom<input name="nom" autocomplete="name" required /></label>
+        <label class="champ">Téléphone<input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="8 chiffres" required /></label>
+        <div class="deux"><label class="champ">Gouvernorat<select name="gouv" required><option value="">Choisir</option>{GOUVERNORATS.map((g) => <option>{g}</option>)}</select></label><label class="champ">Ville<input name="ville" autocomplete="address-level2" required /></label></div>
+        <label class="champ">Adresse<input name="adresse" autocomplete="street-address" required /></label>
+        <label class="champ">Une précision ? (facultatif)<textarea name="note"></textarea></label>
+        <p class="erreur" role="alert" data-erreur hidden></p>
+        <button class="btn" type="submit"><Icone n="bulle" />Envoyer par WhatsApp</button><button class="btn clair" type="button" data-copier>Copier et envoyer par Messenger</button>
+        <p class="petit">Le message s’ouvre déjà rempli, vous n’avez plus qu’à l’envoyer. Vous préférez parler ? <a href={MARQUE.telLien}>{MARQUE.tel}</a></p></form></div>
+    <script type="application/json" is:inline set:html={JSON.stringify(cat)} data-catalogue></script></div>
+</Base>

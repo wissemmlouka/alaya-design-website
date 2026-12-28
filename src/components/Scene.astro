@@ -1,0 +1,16 @@
+---
+import Icone from './Icone.astro'; import { u } from '../config'; import { CHAISES } from '../data/chaises';
+const { fond = '#D9FF00', prio = true } = Astro.props as { fond?: string; prio?: boolean }; const c = CHAISES[0];
+---
+<div class="scene" data-scene data-3d={u('3d.js')} data-posters={u('3d/')}>
+  <div class="plateau" data-plateau>
+    <svg viewBox="0 0 600 560" preserveAspectRatio="none" aria-hidden="true"><path fill={fond} d="M121 78C196 8 318-14 421 16c98 29 164 108 175 212 11 109-39 219-133 280-88 57-214 66-311 20C61 485 6 396 3 297 0 212 52 143 121 78z" /></svg>
+    <img src={u('3d/turquoise.webp')} width="760" height="836" alt="Chaise à accoudoirs rabattables, modèle 3D turquoise" fetchpriority={prio ? 'high' : undefined} loading={prio ? 'eager' : 'lazy'} />
+    <button class="tourne" type="button" data-tourner><Icone n="tourner" />Faites-la tourner</button>
+  </div>
+  <div class="reglages">
+    <div class="teintes" role="radiogroup" aria-label="Coloris">{c.coloris.map((x) => <label title={x.nom}><input type="radio" name="teinte3d" value={x.id} aria-label={x.nom} checked={x.id === 'turquoise'} /><i style={`--t:${x.teinte}`} /></label>)}</div>
+    <button class="bascule" type="button" aria-pressed="false" data-bras>Relever les accoudoirs</button>
+    <button class="bascule" type="button" aria-pressed="false" data-bureau>Glisser sous le bureau</button>
+  </div>
+</div>

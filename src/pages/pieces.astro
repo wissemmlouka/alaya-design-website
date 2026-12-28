@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro'; import Photo from '../components/Photo.astro'; import Icone from '../components/Icone.astro'; import { PIECES } from '../data/chaises'; import { MARQUE } from '../config';
+const wa = `https://wa.me/${MARQUE.whatsapp}?text=${encodeURIComponent('Bonjour, je cherche une pièce de rechange pour ma chaise. Voici une photo et la longueur mesurée :')}`;
+---
+<Base titre="Pièces de rechange pour chaise de bureau" desc="Vérins et roulettes de rechange pour chaises de bureau et gaming. Mesurez, envoyez une photo, recevez la bonne pièce." page="pieces">
+  <div class="cadre"><div class="titre-page"><h1>Réparez votre chaise</h1><p class="chapo">Un vérin fatigué ou une roulette cassée suffit à rendre une bonne chaise pénible. Ce sont aussi les deux pièces les plus simples à changer.</p></div>
+    <div class="pieces-g">{PIECES.map((p) => <article class="piece" id={p.id}><h2>{p.nom}</h2><p><b>{p.symptome}.</b> {p.aide}</p><span class="etiquette muette">Prix sur demande</span><br /><button class="btn" type="button" data-ajout={p.id} data-coloris=""><Icone n="panier" />Ajouter à ma commande</button></article>)}</div></div>
+  <section class="aplat atelier sombre bloc" style="margin-top:var(--bloc)"><div class="cadre duo"><div class="photo"><Photo n="verin-metre" alt="Vérin mesuré avec un mètre ruban, de la base à la pointe" sizes="(max-width:820px) 92vw, 46vw" /></div>
+    <div><h2>Quel vérin pour votre chaise ?</h2><ol class="etapes" style="padding:0;list-style:none"><li>Retournez la chaise et mesurez le vérin d’un bout à l’autre, comme sur la photo.</li><li>Prenez une photo de la pièce et du dessous de la chaise.</li><li>Envoyez-nous les deux. Nous vérifions la compatibilité avant de vous l’expédier.</li></ol><a class="btn citron" style="margin-top:2rem" href={wa} target="_blank" rel="noopener"><Icone n="bulle" />Envoyer ma photo</a></div></div></section>
+</Base>

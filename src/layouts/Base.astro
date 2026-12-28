@@ -1,0 +1,37 @@
+---
+import '../styles.css'; import Icone from '../components/Icone.astro'; import { MARQUE, u } from '../config';
+interface Props { titre: string; desc: string; page?: string; image?: string; ld?: object }
+const { titre, desc, page, image = 'photos/flip-trio-779.webp', ld } = Astro.props;
+const complet = titre.includes('ALAYA') ? titre : `${titre} | ALAYA Design`; const abs = (p: string) => new URL(u(p), Astro.site).href;
+const nav = [['chaises', 'chaises/', 'Chaises'], ['pieces', 'pieces/', 'Pièces de rechange'], ['contact', '#contact', 'Contact']];
+---
+<!doctype html>
+<html lang="fr" data-base={import.meta.env.BASE_URL.replace(/\/?$/, '/')}>
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{complet}</title><meta name="description" content={desc} />
+  {import.meta.env.PUBLIC_EN_LIGNE !== '1' && <meta name="robots" content="noindex" />}
+  <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} /><link rel="icon" href={u('favicon.svg')} type="image/svg+xml" /><meta name="theme-color" content="#ffffff" />
+  <meta property="og:title" content={complet} /><meta property="og:description" content={desc} /><meta property="og:image" content={abs(image)} /><meta property="og:type" content="website" /><meta property="og:locale" content="fr_TN" />
+  <link rel="preload" href={u('fonts/gabarito.woff2')} as="font" type="font/woff2" crossorigin /><link rel="preload" href={u('fonts/figtree.woff2')} as="font" type="font/woff2" crossorigin />
+  {ld && <script type="application/ld+json" is:inline set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />}
+  <script is:inline defer src={u('app.js')}></script>
+</head>
+<body>
+  <a class="saut" href="#contenu">Aller au contenu</a>
+  <header class="entete"><div class="cadre">
+    <a class="logo" href={u()} aria-label="ALAYA Design, accueil"><img src={u('logo.svg')} width="1050" height="390" alt="" /></a>
+    <nav class="nav" aria-label="Principale">{nav.map(([id, h, t]) => <a href={h.startsWith('#') ? h : u(h)} aria-current={page === id ? 'page' : undefined}>{t}</a>)}</nav>
+    <a class="tel" href={MARQUE.telLien}>{MARQUE.tel}</a>
+    <a class="panier-lien" href={u('commande/')}><Icone n="panier" />Commande<b data-compte aria-live="polite" hidden>0</b></a>
+  </div></header>
+  <main id="contenu"><slot /></main>
+  <footer class="pied sombre" id="contact">
+    <svg class="galet" viewBox="0 0 200 200" aria-hidden="true"><path fill="#10C0E0" d="M22 151C15 96 52 22 112 20c52-2 97 45 90 99-7 58-60 90-108 88-38-2-67-19-72-56z" /></svg>
+    <div class="cadre"><div class="haut">
+      <div><p class="slogan" lang="ar" dir="rtl" style="text-align:left">ديكور يفرهد الدار و يعطيها لمسة خاصة</p><p style="margin-top:1rem">Livraison dans toute la Tunisie.</p></div>
+      <div><h3>Nous joindre</h3><ul><li><a href={MARQUE.telLien}>{MARQUE.tel}</a></li><li><a href={MARQUE.messenger}>Messenger</a></li><li>{MARQUE.cp} {MARQUE.ville}, Tunisie</li></ul></div>
+      <div><h3>Suivre</h3><ul><li><a href={MARQUE.facebook}>Facebook</a></li><li><a href={MARQUE.instagram}>Instagram</a></li><li><a href={u('mentions/')}>À propos de ce site</a></li></ul></div>
+    </div><p class="bas"><span>ALAYA Design, chaises de bureau et gaming</span><span>{MARQUE.ville}</span></p></div>
+  </footer>
+</body></html>

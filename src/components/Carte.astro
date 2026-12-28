@@ -1,0 +1,10 @@
+---
+import Photo from './Photo.astro'; import Prix from './Prix.astro'; import { u } from '../config'; import type { Chaise } from '../data/chaises';
+const { c } = Astro.props as { c: Chaise };
+---
+<article class="carte" data-usages={c.usages.join(' ')} data-prix={c.prix ?? 99999}>
+  <span class="img"><Photo n={c.photos[0].src} alt={c.photos[0].alt} pos={c.photos[0].pos} /><Prix c={c} /></span>
+  <h3><a href={u(`chaises/${c.id}/`)}>{c.nom}</a></h3>
+  <p>{c.accroche}</p>
+  {c.coloris.length > 1 && <span class="points-t" role="img" aria-label={`Coloris : ${c.coloris.map((x) => x.nom).join(', ')}`}>{c.coloris.map((x) => <i style={`--t:${x.teinte}`} />)}</span>}
+</article>

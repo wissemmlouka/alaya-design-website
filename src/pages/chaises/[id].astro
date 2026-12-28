@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro'; import Photo from '../../components/Photo.astro'; import Prix from '../../components/Prix.astro'; import Icone from '../../components/Icone.astro'; import Scene from '../../components/Scene.astro'; import Carte from '../../components/Carte.astro';
+import { CHAISES, type Chaise } from '../../data/chaises'; import { MARQUE, u, dt } from '../../config';
+export const getStaticPaths = () => CHAISES.map((c) => ({ params: { id: c.id }, props: { c } }));
+const { c } = Astro.props as { c: Chaise };
+const autres = CHAISES.filter((x) => x.id !== c.id).sort((a, b) => b.usages.filter((z) => c.usages.includes(z)).length - a.usages.filter((z) => c.usages.includes(z)).length).slice(0, 4);
+const wa = `https://wa.me/${MARQUE.whatsapp}?text=${encodeURIComponent(c.prix ? `Bonjour, une question sur « ${c.nom} » :` : `Bonjour, quel est le prix de « ${c.nom} » ?`)}`;
+const ld = { '@context': 'https://schema.org', '@type': 'Product', name: c.nom, description: c.accroche, image: new URL(u(`photos/${c.photos[0].src}-779.webp`), Astro.site).href, brand: { '@type': 'Brand', name: MARQUE.nom }, ...(c.prix && { offers: { '@type': 'Offer', price: c.prix, priceCurrency: 'TND' } }) };
+---
+<Base titre={c.nom} desc={`${c.accroche} ${c.prix ? dt(c.prix) + '. ' : ''}Livraison dans toute la Tunisie.`} page="chaises" image={`photos/${c.photos[0].src}-779.webp`} ld={ld}>
+  <div class="cadre"><p class="fil"><a href={u('chaises/')}>Toutes les chaises</a></p>
+    <div class="fiche" data-fiche={c.id}>
+      <div class="galerie" data-galerie>
+        <div class="vues" id="vues" tabindex="0" role="region" aria-label="Photos">{c.photos.map((p, i) => <div data-photo={p.src}><Photo n={p.src} alt={p.alt} pos={p.pos} prio={!i} sizes="(max-width:820px) 92vw, 50vw" /></div>)}{c.vue3d && <div class="scene-v"><Scene prio={false} /></div>}</div>
+        <div class="gal-bas"><div class="vignettes">{c.photos.map((p, i) => <button type="button" data-vers={i} aria-label={`Photo ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}><Photo n={p.src} alt="" sizes="70px" /></button>)}{c.vue3d && <button type="button" data-vers={c.photos.length}>3D</button>}</div>
+          {(c.photos.length > 1 || c.vue3d) && <div class="fleches" data-fleches="vues"><button class="fleche" type="button" aria-label="Photo précédente" data-sens="-1"><Icone n="gauche" /></button><button class="fleche" type="button" aria-label="Photo suivante" data-sens="1"><Icone n="droite" /></button></div>}</div>
+      </div>
+      <div class="infos"><h1>{c.nom}</h1><p class="chapo">{c.accroche}</p><Prix c={c} />
+        <div class="choix"><b>Coloris : <span data-nom-coloris>{c.coloris[0].nom}</span></b>{c.coloris.length > 1 && <div class="teintes" role="radiogroup" aria-label="Coloris">{c.coloris.map((x, i) => <label title={x.nom}><input type="radio" name="coloris" value={x.id} data-photo={x.photo} aria-label={x.nom} checked={!i} /><i style={`--t:${x.teinte}`} /></label>)}</div>}</div>
+        <div class="choix"><b>Quantité</b><div class="qte" data-qte><button type="button" aria-label="Retirer une chaise" data-pas="-1">−</button><output>1</output><button type="button" aria-label="Ajouter une chaise" data-pas="1">+</button></div></div>
+        <div class="rang"><button class="btn" type="button" data-ajout={c.id} data-coloris={c.coloris[0].id} data-fiche-ajout><Icone n="panier" />Ajouter à ma commande</button><a class="btn clair" href={wa} target="_blank" rel="noopener"><Icone n="bulle" />{c.prix ? 'Poser une question' : 'Demander le prix'}</a></div>
+        <ul class="coche">{c.points.map((p) => <li><Icone n="coche" />{p}</li>)}</ul>
+        {c.mesures.length > 0 && <dl class="mesures">{c.mesures.map(([t, v]) => <div><dt>{t}</dt><dd>{v}</dd></div>)}</dl>}
+        <p class="livr">Livraison dans toute la Tunisie. Nous vous appelons pour confirmer la date et les frais.</p></div>
+    </div></div>
+  <section style="padding-bottom:var(--bloc)"><div class="cadre tete"><h2>À comparer</h2><div class="fleches" data-fleches="r-autres"><button class="fleche" type="button" aria-label="Chaises précédentes" data-sens="-1"><Icone n="gauche" /></button><button class="fleche" type="button" aria-label="Chaises suivantes" data-sens="1"><Icone n="droite" /></button></div></div><div class="rangee" id="r-autres" tabindex="0" role="region" aria-label="Autres chaises">{autres.map((x) => <Carte c={x} />)}</div></section>
+</Base>

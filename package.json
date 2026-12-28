@@ -1,0 +1,36 @@
+{
+  "name": "alaya-design",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "bundle": "node tools/bundle.mjs",
+    "dev": "npm run bundle && astro dev",
+    "check": "astro check",
+    "build": "npm run bundle && astro build",
+    "offline": "node tools/offline.mjs",
+    "photos": "node tools/photos.mjs",
+    "posters": "npm run bundle && node tools/posters.mjs",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/gabarito": "^6.0.0",
+    "astro": "^7.5.3",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "potrace": "^2.1.8",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  }
+}

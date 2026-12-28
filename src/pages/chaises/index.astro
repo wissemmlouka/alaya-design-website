@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro'; import Carte from '../../components/Carte.astro'; import { CHAISES, USAGES } from '../../data/chaises';
+---
+<Base titre="Chaises de bureau et gaming" desc="Toutes les chaises ALAYA Design : accoudoirs rabattables, gaming, direction, maille. Filtrez par usage et triez par prix." page="chaises">
+  <div class="cadre" data-liste><div class="titre-page"><h1>Les chaises</h1>
+    <div class="outils"><div class="puces" role="radiogroup" aria-label="Filtrer par usage"><label class="puce"><input type="radio" name="f" value="" checked /><span>Toutes</span></label>{Object.entries(USAGES).map(([v, t]) => <label class="puce"><input type="radio" name="f" value={v} /><span>{t}</span></label>)}</div>
+      <label>Trier <select class="tri" data-tri><option value="">Notre sélection</option><option value="1">Prix croissant</option><option value="-1">Prix décroissant</option></select></label></div></div>
+    <p class="saut" aria-live="polite" data-nb></p><div class="grille-c">{CHAISES.map((c) => <Carte c={c} />)}</div></div>
+</Base>

@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro'; import { MARQUE } from '../config';
+---
+<Base titre="À propos de ce site" desc="Informations sur le site ALAYA Design."><div class="cadre texte"><div class="titre-page"><h1>À propos de ce site</h1></div>
+  <p>Ce site est une proposition préparée pour ALAYA Design. Il n’est pas encore approuvé par la marque : les prix et les informations viennent de ses publications Facebook et Instagram et restent à confirmer.</p>
+  <h2>Vos données</h2><p>Votre commande reste dans votre navigateur jusqu’à ce que vous l’envoyiez vous-même par WhatsApp ou Messenger. Le site n’enregistre rien et n’utilise aucun traceur.</p>
+  <h2>Le modèle 3D</h2><p>La chaise en 3D est dessinée d’après les photos. Ses proportions sont indicatives.</p>
+  <h2>Contact</h2><p>{MARQUE.nom}, {MARQUE.cp} {MARQUE.ville}. Téléphone : <a href={MARQUE.telLien}>{MARQUE.tel}</a>.</p></div></Base>

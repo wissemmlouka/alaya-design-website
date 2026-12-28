@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro'; import Scene from '../components/Scene.astro'; import Carte from '../components/Carte.astro'; import Photo from '../components/Photo.astro'; import Prix from '../components/Prix.astro'; import Icone from '../components/Icone.astro';
+import { CHAISES, MESSAGES, PIECES } from '../data/chaises'; import { MARQUE, u, dt } from '../config';
+const flip = CHAISES[0], jeu = CHAISES[1];
+const donnees = CHAISES.map((c) => ({ id: c.id, nom: c.nom, prix: c.prix, usages: c.usages, tete: c.appuiTete, accroche: c.accroche, photo: c.photos[0].src }));
+const situations = [['Dans une chambre', 'Le bureau est petit, la chaise passe dessous. On étudie au plus près de la table, puis on libère la pièce.'], ['Dans un cabinet médical', 'Les accoudoirs relevés, on tourne autour des appareils et on change de position sans se cogner.'], ['À la table à dessin', 'Graphistes et dessinateurs gardent les bras libres, et retrouvent un appui en un geste.']];
+const ld = { '@context': 'https://schema.org', '@type': 'FurnitureStore', name: MARQUE.nom, telephone: '+216 24 900 993', address: { '@type': 'PostalAddress', addressLocality: MARQUE.ville, postalCode: MARQUE.cp, addressCountry: 'TN' }, sameAs: [MARQUE.facebook, MARQUE.instagram] };
+---
+<Base titre="ALAYA Design : chaises de bureau et gaming, livrées partout en Tunisie" desc="Chaises de bureau, chaises gaming et pièces de rechange. Choisissez votre modèle, voyez son prix et commandez en ligne. Livraison dans toute la Tunisie." ld={ld}>
+  <section class="heros">
+    <svg class="galet g-cobalt" viewBox="0 0 200 200" aria-hidden="true"><path fill="#0049B0" d="M8 62C32 12 96-4 142 26c46 31 66 96 40 140-25 42-88 48-128 22C14 162-12 104 8 62z" /></svg>
+    <svg class="galet g-lagon" viewBox="0 0 200 200" aria-hidden="true"><path fill="#10C0E0" d="M22 151C15 96 52 22 112 20c52-2 97 45 90 99-7 58-60 90-108 88-38-2-67-19-72-56z" /></svg>
+    <svg class="galet g-violet" viewBox="0 0 120 200" aria-hidden="true"><path fill="#38B6FF" d="M20 90C28 40 70 4 120 0v200C70 190 10 150 20 90z" /><path fill="#5E17EB" d="M46 110c4-36 34-62 74-72v150c-40-6-80-38-74-78z" /></svg>
+    <div class="cadre">
+      <div class="txt">
+        <h1>Relevez les accoudoirs,<br />gagnez de la place.</h1>
+        <p class="chapo">Une chaise de bureau qui se glisse sous la table quand vous avez fini. Trois coloris, livrée partout en Tunisie.</p>
+        <div class="rang"><button class="btn" type="button" data-ajout={flip.id} data-coloris="turquoise" data-suit-scene><Icone n="panier" />Commander, {dt(flip.prix!)}</button><a class="btn clair" href={u('chaises/')}>Voir toutes les chaises</a></div>
+      </div>
+      <Scene />
+    </div>
+  </section>
+
+  <section class="bloc" aria-labelledby="t-chaises">
+    <div class="cadre tete"><h2 id="t-chaises">Travailler, jouer, recevoir</h2><div class="fleches" data-fleches="rangee-c"><button class="fleche" type="button" aria-label="Chaises précédentes" data-sens="-1"><Icone n="gauche" /></button><button class="fleche" type="button" aria-label="Chaises suivantes" data-sens="1"><Icone n="droite" /></button></div></div>
+    <div class="rangee" id="rangee-c" tabindex="0" role="region" aria-label="Nos chaises">{CHAISES.map((c) => <Carte c={c} />)}</div>
+  </section>
+
+  <section class="cadre" style="padding-bottom:var(--bloc)"><div class="duo">
+    <div class="photo"><Photo n="flip-trio" alt="Chaises à accoudoirs rabattables noire, grise et turquoise en boutique" sizes="(max-width:820px) 92vw, 46vw" /></div>
+    <div><h2>Là où la place manque</h2><ul class="situations">{situations.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ul><a class="btn" style="margin-top:1.2rem" href={u(`chaises/${flip.id}/`)}>Voir la chaise rabattable</a></div>
+  </div></section>
+
+  <section class="aplat jeu sombre bloc"><div class="cadre duo">
+    <div class="photo"><Photo n="gaming-allee2" alt="Chaise gaming noire à liseré rouge" sizes="(max-width:820px) 92vw, 44vw" /></div>
+    <div><h2>Pour les parties qui durent</h2><p class="chapo">{jeu.accroche}</p><ul class="coche">{jeu.points.map((p) => <li><Icone n="coche" />{p}</li>)}</ul><Prix c={jeu} /><div class="rang"><button class="btn citron" type="button" data-ajout={jeu.id} data-coloris={jeu.coloris[0].id}><Icone n="panier" />Commander la gaming</button><a class="btn trait" href={u(`chaises/${jeu.id}/`)}>Voir les photos</a></div></div>
+  </div></section>
+
+  <section class="trouver bloc" id="trouver" data-trouver aria-labelledby="t-trouver"><div class="cadre grille">
+    <form><h2 id="t-trouver">Trouvez la vôtre</h2>
+      <fieldset><legend>Vous vous asseyez pour</legend><div class="puces">{([['petit-espace', 'Travailler dans un petit espace'], ['longues-journees', 'Passer la journée au bureau'], ['jouer', 'Jouer'], ['recevoir', 'Diriger et recevoir']] as const).map(([v, t], i) => <label class="puce"><input type="radio" name="usage" value={v} checked={!i} /><span>{t}</span></label>)}</div></fieldset>
+      <fieldset><legend>Appui-tête</legend><div class="puces"><label class="puce"><input type="radio" name="tete" value="" checked /><span>Peu importe</span></label><label class="puce"><input type="radio" name="tete" value="1" /><span>Indispensable</span></label></div></fieldset>
+      <fieldset><legend>Budget</legend><div class="puces"><label class="puce"><input type="radio" name="budget" value="" checked /><span>Je regarde tout</span></label><label class="puce"><input type="radio" name="budget" value="300" /><span>Jusqu’à 300 DT</span></label><label class="puce"><input type="radio" name="budget" value="450" /><span>Jusqu’à 450 DT</span></label></div></fieldset>
+    </form>
+    <div data-resultat aria-live="polite"><div class="trouvee"><div class="img"><Photo n={flip.photos[0].src} alt={flip.photos[0].alt} /></div><div><h3>{flip.nom}</h3><p>{flip.accroche}</p><Prix c={flip} /><br /><a class="btn" href={u(`chaises/${flip.id}/`)}>Voir cette chaise</a></div></div></div>
+    <script type="application/json" is:inline set:html={JSON.stringify(donnees)} data-chaises></script>
+  </div></section>
+
+  <section class="aplat atelier sombre bloc"><div class="cadre duo">
+    <div><h2>Votre chaise descend toute seule ? Gardez-la.</h2><p class="chapo">Changez le vérin ou les roulettes, pas la chaise. Nous avons les pièces.</p><div class="pannes">{PIECES.map((p) => <a href={u(`pieces/#${p.id}`)}><div><h3>{p.symptome}</h3><span>{p.nom} de rechange</span></div><Icone n="droite" /></a>)}</div></div>
+    <div class="photo"><Photo n="verin-metre" alt="Vérin de chaise mesuré avec un mètre ruban" sizes="(max-width:820px) 92vw, 46vw" /></div>
+  </div></section>
+
+  <section class="bloc cadre"><h2>Ils ont reçu leur commande</h2><p class="chapo">Messages de clients publiés sur la page Facebook d’ALAYA Design.</p><div class="bulles">{MESSAGES.map((m) => <blockquote class="bulle" style="margin:0">{m}</blockquote>)}</div></section>
+</Base>

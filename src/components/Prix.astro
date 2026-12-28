@@ -1,0 +1,5 @@
+---
+import { dt } from '../config';
+const { c } = Astro.props as { c: { prix: number | null; avant?: number } };
+---
+{c.prix ? <span class="etiquette">{c.avant && <s><span class="saut">Ancien prix </span>{dt(c.avant)}</s>}{dt(c.prix)}</span> : <span class="etiquette muette">Prix sur demande</span>}

@@ -1,0 +1,6 @@
+---
+import T from '../data/tailles.json'; import { u } from '../config';
+interface Props { n: string; alt: string; sizes?: string; prio?: boolean; pos?: string }
+const { n, alt, sizes = '(max-width:820px) 60vw, 24vw', prio, pos } = Astro.props; const [w, h] = (T as Record<string, number[]>)[n];
+---
+<img src={u(`photos/${n}-779.webp`)} srcset={`${u(`photos/${n}-400.webp`)} 400w, ${u(`photos/${n}-779.webp`)} 779w`} sizes={sizes} width={w} height={h} alt={alt} loading={prio ? 'eager' : 'lazy'} decoding="async" fetchpriority={prio ? 'high' : undefined} style={pos && `--pos:${pos}`} />
